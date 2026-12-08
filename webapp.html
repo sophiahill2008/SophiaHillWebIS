@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7efe4">
+  <title>Season of You — Find Your Season</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #28263b;
+      --muted: #6c687b;
+      --accent: #6957c8;
+      --accent-dark: #4d3caa;
+      --paper: #fffdf9;
+      --line: #e9e3f0;
+      --glow: #eeeaff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 36px 18px;
+      color: var(--ink);
+      font-family: ui-rounded, "SF Pro Rounded", "Trebuchet MS", system-ui, sans-serif;
+      background: radial-gradient(ellipse at 10% 12%, #ffe4cc 0, transparent 32%),
+        radial-gradient(ellipse at 90% 80%, #dedaff 0, transparent 38%), #f7efe4;
+    }
+    main { width: min(100%, 740px); margin: 0 auto; }
+    header { margin: 0 auto 28px; text-align: center; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent-dark); font-size: .75rem; font-weight: 850; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(2.4rem, 8vw, 4.2rem); line-height: 1.02; letter-spacing: -.06em; }
+    .intro { max-width: 490px; margin: 14px auto 0; color: var(--muted); line-height: 1.6; }
+    form { display: grid; gap: 16px; }
+    fieldset {
+      min-width: 0; margin: 0; padding: 20px;
+      border: 1px solid rgba(111, 94, 165, .15); border-radius: 20px;
+      background: rgba(255,253,249,.9); box-shadow: 0 8px 28px rgba(55,45,87,.055);
+    }
+    legend { padding: 0 8px; font-size: 1.06rem; font-weight: 800; }
+    .hint { margin: 0 0 13px; color: var(--muted); font-size: .86rem; }
+    .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 9px; }
+    .choice label { flex-wrap: wrap; }
+    .choice { position: relative; }
+    .choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .choice label {
+      display: flex; min-height: 46px; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 13px;
+      background: white; color: var(--ink); text-align: center; line-height: 1.25; cursor: pointer;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease;
+    }
+    .choice label:hover { transform: translateY(-1px); border-color: #b8aef0; }
+    .choice label small { flex-basis: 100%; margin-top: -5px; color: var(--muted); font-size: .7rem; font-weight: 500; }
+    .choice input:checked + label { border-color: var(--accent); background: var(--glow); box-shadow: 0 0 0 2px rgba(105,87,200,.1); font-weight: 750; }
+    .choice input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .swatch { width: 16px; height: 16px; flex: 0 0 16px; border: 1px solid rgba(0,0,0,.12); border-radius: 50%; }
+    .actions { display: flex; justify-content: center; padding: 4px 0 8px; }
+    button {
+      min-height: 54px; padding: 13px 26px; border: 0; border-radius: 999px;
+      color: #fff; background: var(--accent); box-shadow: 0 5px 0 var(--accent-dark), 0 12px 24px rgba(83,65,181,.2);
+      font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease, background .16s ease;
+    }
+    button:hover { transform: translateY(-2px); background: #5948b9; box-shadow: 0 7px 0 var(--accent-dark), 0 14px 24px rgba(83,65,181,.23); }
+    button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-dark); }
+    button:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px; }
+    .error { min-height: 1.3em; margin: 0; color: #a42d48; text-align: center; font-size: .9rem; font-weight: 650; }
+    .result {
+      display: none; margin: 22px 0 4px; padding: 27px 24px 25px; border-radius: 24px;
+      background: linear-gradient(145deg, #fffdf9, #f5f0ff); box-shadow: 0 13px 38px rgba(55,45,87,.11); text-align: center;
+      animation: arrive .4s ease both;
+    }
+    .result.visible { display: block; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .result-kicker { margin: 0 0 5px; color: var(--accent-dark); font-size: .75rem; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
+    .result h2 { margin: 0; font-size: clamp(2.8rem, 10vw, 4.3rem); letter-spacing: -.055em; }
+    .season-desc { max-width: 490px; margin: 8px auto 20px; color: var(--muted); line-height: 1.55; }
+    .profile { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .tag { padding: 8px 12px; border: 1px solid #e5def3; border-radius: 999px; background: white; font-size: .9rem; }
+    .again { margin-top: 20px; min-height: 44px; padding: 10px 19px; font-size: .9rem; }
+    .fineprint { margin: 16px 0 0; color: var(--muted); font-size: .78rem; text-align: center; }
+    @media (max-width: 480px) {
+      body { padding: 26px 13px; }
+      fieldset { padding: 16px 13px; }
+      .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">A tiny personality quiz</p>
+      <h1>Season of You</h1>
+      <p class="intro">Pick your favorites and discover the season your personality gives off. No meteorology degree required.</p>
+    </header>
+
+    <form id="seasonQuiz">
+      <fieldset>
+        <legend>Pick your favorite color</legend>
+        <p class="hint">Choose the one you’d reach for first.</p>
+        <div class="choices">
+          <div class="choice"><input type="radio" id="color-red" name="color" value="red" data-seasons="fall"><label for="color-red"><i class="swatch" style="background:#e55757"></i>Red</label></div>
+          <div class="choice"><input type="radio" id="color-yellow" name="color" value="yellow" data-seasons="spring"><label for="color-yellow"><i class="swatch" style="background:#f3c94e"></i>Yellow</label></div>
+          <div class="choice"><input type="radio" id="color-orange" name="color" value="orange" data-seasons="fall"><label for="color-orange"><i class="swatch" style="background:#ed8b42"></i>Orange</label></div>
+          <div class="choice"><input type="radio" id="color-green" name="color" value="green" data-seasons="summer"><label for="color-green"><i class="swatch" style="background:#61a870"></i>Green</label></div>
+          <div class="choice"><input type="radio" id="color-blue" name="color" value="blue" data-seasons="winter"><label for="color-blue"><i class="swatch" style="background:#5489d5"></i>Blue</label></div>
+          <div class="choice"><input type="radio" id="color-purple" name="color" value="purple" data-seasons="spring"><label for="color-purple"><i class="swatch" style="background:#8966c9"></i>Purple</label></div>
+          <div class="choice"><input type="radio" id="color-pink" name="color" value="pink" data-seasons="summer"><label for="color-pink"><i class="swatch" style="background:#e991b4"></i>Pink</label></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pick your favorite holiday</legend>
+        <p class="hint">The celebration you look forward to most.</p>
+        <div class="choices">
+          <div class="choice"><input type="radio" id="holiday-july" name="holiday" value="4th of July" data-seasons="summer"><label for="holiday-july">🎆 4th of July</label></div>
+          <div class="choice"><input type="radio" id="holiday-christmas" name="holiday" value="Christmas" data-seasons="winter"><label for="holiday-christmas">🎄 Christmas</label></div>
+          <div class="choice"><input type="radio" id="holiday-halloween" name="holiday" value="Halloween" data-seasons="fall"><label for="holiday-halloween">🎃 Halloween</label></div>
+          <div class="choice"><input type="radio" id="holiday-earthday" name="holiday" value="Earth Day" data-seasons="spring"><label for="holiday-earthday">🌎 Earth Day</label></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pick your favorite animal</legend>
+        <p class="hint">Which one gets your immediate affection?</p>
+        <div class="choices">
+          <div class="choice"><input type="radio" id="animal-fish" name="animal" value="fish" data-seasons="summer"><label for="animal-fish">🐠 Fish</label></div>
+          <div class="choice"><input type="radio" id="animal-bunny" name="animal" value="bunny" data-seasons="spring"><label for="animal-bunny">🐰 Bunny</label></div>
+          <div class="choice"><input type="radio" id="animal-dog" name="animal" value="dog" data-seasons="fall"><label for="animal-dog">🐶 Dog</label></div>
+          <div class="choice"><input type="radio" id="animal-cat" name="animal" value="cat" data-seasons="winter"><label for="animal-cat">🐱 Cat</label></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pick your favorite place in nature</legend>
+        <p class="hint">Where would you rather spend a free afternoon?</p>
+        <div class="choices">
+          <div class="choice"><input type="radio" id="place-mountains" name="place" value="mountains" data-seasons="winter"><label for="place-mountains">🏔️ Mountains</label></div>
+          <div class="choice"><input type="radio" id="place-beach" name="place" value="beach" data-seasons="summer"><label for="place-beach">🏖️ Beach</label></div>
+          <div class="choice"><input type="radio" id="place-trees" name="place" value="trees" data-seasons="fall"><label for="place-trees">🌳 Trees</label></div>
+          <div class="choice"><input type="radio" id="place-flowers" name="place" value="flowers" data-seasons="spring"><label for="place-flowers">🌼 Flowers</label></div>
+        </div>
+      </fieldset>
+
+      <div class="actions"><button type="submit">Reveal my season</button></div>
+      <p class="error" id="error" role="alert"></p>
+    </form>
+
+    <section class="result" id="result" aria-live="polite" aria-labelledby="resultTitle" tabindex="-1">
+      <p class="result-kicker">Your personality season is</p>
+      <h2 id="resultTitle"></h2>
+      <p class="season-desc" id="seasonDescription"></p>
+      <div class="profile" id="profile"></div>
+      <button class="again" id="again" type="button">Change my picks</button>
+    </section>
+    <p class="fineprint">Just for fun: your favorites add up to a season vibe, not a scientific personality reading.</p>
+  </main>
+  <script>
+    (() => {
+      const seasons = {
+        spring: { name: "Spring", emoji: "🌷", description: "Fresh ideas, warm energy, and a knack for making everything feel possible. You bring a little sunshine wherever you go." },
+        summer: { name: "Summer", emoji: "☀️", description: "Bright, bold, and easy to be around. You have a big-hearted energy that makes ordinary days feel like an occasion." },
+        fall: { name: "Fall", emoji: "🍂", description: "Cozy, thoughtful, and quietly magnetic. You appreciate the good details and make people feel right at home." },
+        winter: { name: "Winter", emoji: "❄️", description: "A little mysterious, a little magical, and wonderfully sure of yourself. You have a calm presence with plenty going on beneath the surface." }
+      };
+      const form = document.getElementById("seasonQuiz");
+      const result = document.getElementById("result");
+      const error = document.getElementById("error");
+      const descriptions = {
+        red: "Red", yellow: "Yellow", orange: "Orange", green: "Green", blue: "Blue", purple: "Purple", pink: "Pink",
+        "4th of July": "4th of July", Christmas: "Christmas", "Earth Day": "Earth Day", Halloween: "Halloween",
+        dog: "Dog", cat: "Cat", fish: "Fish", bunny: "Bunny",
+        mountains: "Mountains", beach: "Beach", trees: "Trees", flowers: "Flowers"
+      };
+
+      form.addEventListener("change", () => { error.textContent = ""; });
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const groups = ["color", "holiday", "animal", "place"];
+        const selected = groups.map((group) => form.querySelector(`input[name="${group}"]:checked`));
+        if (selected.some((choice) => !choice)) {
+          error.textContent = "Choose one favorite in each category to reveal your season.";
+          const missing = groups.find((group) => !form.querySelector(`input[name="${group}"]:checked`));
+          form.querySelector(`input[name="${missing}"]`).focus();
+          return;
+        }
+
+        // Each category contributes one point to its associated season(s).
+        // If tied, a stable seasonal order gives the result a consistent answer.
+        const scores = { spring: 0, summer: 0, fall: 0, winter: 0 };
+        selected.forEach((choice) => {
+          const seasonsForChoice = choice.dataset.seasons.split(" ");
+          const pointsEach = 1 / seasonsForChoice.length;
+          seasonsForChoice.forEach((season) => { scores[season] += pointsEach; });
+        });
+        const tieBreak = ["spring", "summer", "fall", "winter"];
+        const topScore = Math.max(...Object.values(scores));
+        const seasonKey = tieBreak.find((season) => scores[season] === topScore);
+        const season = seasons[seasonKey];
+
+        document.getElementById("resultTitle").textContent = `${season.emoji} ${season.name} ${season.emoji}`;
+        document.getElementById("seasonDescription").textContent = season.description;
+        document.getElementById("profile").innerHTML = selected.map((choice) => {
+          const groupNames = { color: "Color", holiday: "Holiday", animal: "Animal", place: "Place" };
+          const group = groupNames[choice.name];
+          return `<span class="tag"><strong>${group}:</strong> ${descriptions[choice.value]}</span>`;
+        }).join("");
+        result.classList.remove("visible");
+        void result.offsetWidth;
+        result.classList.add("visible");
+        result.focus();
+      });
+
+      document.getElementById("again").addEventListener("click", () => {
+        result.classList.remove("visible");
+        form.scrollIntoView({ behavior: "smooth", block: "start" });
+        form.querySelector("input:checked")?.focus({ preventScroll: true });
+      });
+    })();
+  </script>
+</body>
+</html>
