@@ -64,7 +64,7 @@ iframe {
 .tableauPlaceholder {
     width: 100%;
     max-width: 720px;
-    margin: 0 auto;
+    margin: 0;
     aspect-ratio: 1200 / 1027;
 }
 
