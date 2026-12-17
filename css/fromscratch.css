@@ -3,9 +3,9 @@
 }
 
 body {
-    background-color: #f4f4f6;
+    background-color: bisque;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    color: #1a1a1a;
+    color: #573333;
     padding: 20px;
 }
 .header,
@@ -17,15 +17,15 @@ body {
     margin-left: auto;
 }
 .header {
-    background-color: #111111;
-    color: #ffffff;
+    background-color: #815252;
+    color: #eeece4;
     margin: 25px auto;
     padding: 25px;
     text-align: center;
     border-bottom: 4px solid #3248ae;
 }
 .header a {
-    color: #3248ae;
+    color: #afbae8;
     font-weight: bold;
     text-decoration: none;
     margin: 10px;
@@ -34,14 +34,14 @@ body {
     text-decoration: underline;
 }
 .main-content {
-    background-color: #ffffff;
+    background-color: #fffffd;
     margin: 0 auto 25px auto;
     padding: 30px;
     border-radius: 10px;
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
 }
 .media-content {
-    background-color: #ffffff;
+    background-color: #fffffd;
     margin: 0 auto 30px auto;
     padding: 30px;
     border-radius: 10px;
